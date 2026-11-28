@@ -273,6 +273,11 @@
     <string name="item_base_width_color_os_capsule_in_landscape">Width (Capsule &amp; landscape)</string>
     <string name="dialog_summary_base_width_color_os_capsule_in_landscape">Controls the lyric view width used when ColorOS Capsule mode is active in landscape mode.</string>
     <string name="section_gesture">Gestures</string>
+    <string name="section_control_panel">Control panel</string>
+    <string name="item_control_blur_radius">Blur radius</string>
+    <string name="item_control_overlay_alpha">Background opacity</string>
+    <string name="dialog_summary_control_blur_radius">Blur radius of the control panel background in pixels (px), range 0–1000.</string>
+    <string name="dialog_summary_control_overlay_alpha">Opacity of the control panel background overlay in percent, range 0–100.</string>
     <string name="item_gesture_enable">Enable lyrics gestures</string>
     <string name="item_gesture_summary">Swipe or tap the status bar lyrics to control playback.</string>
     <string name="item_gesture_swipe_left">Swipe left</string>

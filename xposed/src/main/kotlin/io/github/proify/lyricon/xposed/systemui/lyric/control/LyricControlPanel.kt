@@ -32,12 +32,14 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.view.setPadding
-import io.github.proify.android.extensions.dp
-import io.github.proify.android.extensions.sp
+import io.github.proify.common.android.view.G2RoundedCorner
+import io.github.proify.common.android.extensions.dp
+import io.github.proify.common.android.extensions.sp
+import io.github.proify.lyricon.app.bridge.AppBridge.LyricControlPanelPrefs
 import io.github.proify.lyricon.lyric.model.Song
 import io.github.proify.lyricon.xposed.BuildConfig
 import io.github.proify.lyricon.xposed.logger.YLog
-import io.github.proify.lyricon.xposed.systemui.lyric.control.LyricControlPanel.Companion.NO_SEEK_TARGET
+import io.github.proify.lyricon.xposed.systemui.lyric.LyricPrefs
 import io.github.proify.lyricon.xposed.systemui.util.MediaTrackMeta
 import kotlin.math.abs
 
@@ -80,6 +82,28 @@ class LyricControlPanel(context: Context) : FrameLayout(context) {
 
     /** 上一次封面的文件最后修改时间，用于判断封面是否变化 */
     private var lastCoverModified: Long = 0L
+
+    // ---- 外观配置（首次构造时从基础样式偏好读取） ----
+
+    /** 背景模糊半径（px）。 */
+    private val blurRadiusPx: Int =
+        LyricPrefs.baseStylePrefs.getString(LyricControlPanelPrefs.KEY_BLUR_RADIUS, null)
+            ?.toIntOrNull()
+            ?.coerceIn(0, LyricControlPanelPrefs.MAX_BLUR_RADIUS_PX)
+            ?: LyricControlPanelPrefs.DEFAULT_BLUR_RADIUS_PX
+
+    /** 背景叠加不透明度 (0.0~1.0)，偏好以百分比存储。 */
+    private val overlayAlpha: Float =
+        LyricPrefs.baseStylePrefs
+            .getString(LyricControlPanelPrefs.KEY_OVERLAY_ALPHA, null)
+            ?.toFloatOrNull()
+            ?.div(100f)
+            ?.coerceIn(0f, 1f)
+            ?: (LyricControlPanelPrefs.DEFAULT_OVERLAY_ALPHA_PERCENT / 100f)
+
+    /** 卡片背景色 RGB：深蓝灰色 (28, 32, 46)，不透明度由 [overlayAlpha] 控制。 */
+    private val cardColor: Int
+        get() = Color.argb(overlayAlpha, 28f, 32f, 46f)
 
     // ---- 视图（在 init 中创建并组装） ----
     private val card: LinearLayout
@@ -171,7 +195,7 @@ class LyricControlPanel(context: Context) : FrameLayout(context) {
             clipToOutline = true
             outlineProvider = G2RoundedCorner.outlineProvider(CARD_RADIUS_DP.dp.toFloat())
             // 先使用纯色背景，延迟到 onAttachedToWindow 中创建模糊效果
-            background = ControlUi.roundedDrawable(CARD_COLOR, CARD_RADIUS_DP.dp.toFloat())
+            background = ControlUi.roundedDrawable(cardColor, CARD_RADIUS_DP.dp.toFloat())
             // 点击卡片进入音乐软件
             setOnClickListener {
                 actionListener?.onOpenApp()
@@ -332,19 +356,19 @@ class LyricControlPanel(context: Context) : FrameLayout(context) {
 
         // 使用保存的封面主色（如果有），否则使用默认的深黑色
         val baseColor =
-            if (currentCoverColor != Color.TRANSPARENT) currentCoverColor else CARD_COLOR
-        val initialColor = applyOverlayAlpha(baseColor, OVERLAY_ALPHA)
-        val alphaPercent = (OVERLAY_ALPHA * 100).toInt()
+            if (currentCoverColor != Color.TRANSPARENT) currentCoverColor else cardColor
+        val initialColor = applyOverlayAlpha(baseColor, overlayAlpha)
+        val alphaPercent = (overlayAlpha * 100).toInt()
         YLog.debug(
             TAG,
-            "initBlurBackground: creating blur, radius=$BLUR_RADIUS_PX, alpha=${OVERLAY_ALPHA}f ($alphaPercent%), color=#${
+            "initBlurBackground: creating blur, radius=$blurRadiusPx, alpha=${overlayAlpha}f ($alphaPercent%), color=#${
                 Integer.toHexString(initialColor)
             }"
         )
 
         blurBackground = ControlUi.createBackgroundBlur(
             view = this,
-            blurRadius = BLUR_RADIUS_PX,
+            blurRadius = blurRadiusPx,
             cornerRadius = CARD_RADIUS_DP.dp.toFloat(),
             overlayColor = initialColor
         )
@@ -353,7 +377,7 @@ class LyricControlPanel(context: Context) : FrameLayout(context) {
             card.background = blurBackground
             YLog.info(
                 TAG,
-                "✅ initBlurBackground: blur ENABLED, radius=${BLUR_RADIUS_PX}px, alpha=${OVERLAY_ALPHA}f ($alphaPercent%)"
+                "✅ initBlurBackground: blur ENABLED, radius=${blurRadiusPx}px, alpha=${overlayAlpha}f ($alphaPercent%)"
             )
         } else {
             YLog.warning(TAG, "❌ initBlurBackground: blur NOT available")
@@ -678,7 +702,7 @@ class LyricControlPanel(context: Context) : FrameLayout(context) {
     fun setBackdropColor(color: Int) {
         currentCoverColor = color  // 保存封面主色，用于重新打开时恢复
         val blur = blurBackground
-        val alphaPercent = (OVERLAY_ALPHA * 100).toInt()
+        val alphaPercent = (overlayAlpha * 100).toInt()
         YLog.debug(
             TAG,
             "setBackdropColor: blurBackground=${if (blur != null) "exists" else "null"}, color=#${
@@ -687,10 +711,10 @@ class LyricControlPanel(context: Context) : FrameLayout(context) {
         )
         if (blur != null) {
             // 实时模糊模式：使用封面主色 + 低 alpha 保持通透感
-            val colorWithAlpha = applyOverlayAlpha(color, OVERLAY_ALPHA)
+            val colorWithAlpha = applyOverlayAlpha(color, overlayAlpha)
             YLog.debug(
                 TAG,
-                "setBackdropColor: blur overlay=#${Integer.toHexString(colorWithAlpha)} (alpha=${OVERLAY_ALPHA}f/$alphaPercent%, original=#${
+                "setBackdropColor: blur overlay=#${Integer.toHexString(colorWithAlpha)} (alpha=${overlayAlpha}f/$alphaPercent%, original=#${
                     Integer.toHexString(color)
                 })"
             )
@@ -700,7 +724,7 @@ class LyricControlPanel(context: Context) : FrameLayout(context) {
             card.postInvalidateOnAnimation()
         } else {
             // 降级模式：使用封面色 + 深色混合，确保深色效果
-            val fallbackColor = applyOverlayAlpha(color, OVERLAY_ALPHA)
+            val fallbackColor = applyOverlayAlpha(color, overlayAlpha)
             YLog.debug(
                 TAG,
                 "setBackdropColor: fallback solid=#${Integer.toHexString(fallbackColor)}"
@@ -883,12 +907,6 @@ class LyricControlPanel(context: Context) : FrameLayout(context) {
         const val COVER_SIZE_DP = 72
         const val CARD_PADDING_DP = 16
 
-        /** 背景模糊半径（像素），600 为最强磨砂效果。 */
-        const val BLUR_RADIUS_PX = 600
-
-        /** 模糊叠加色的不透明度 (0.0~1.0)，0.8 表示 80% 不透明，纯封面主色 */
-        const val OVERLAY_ALPHA = 0.8f
-
         const val INFO_ROW_BOTTOM_PADDING_DP = 10
         const val TITLE_COLUMN_LEFT_PADDING_DP = 10
         const val SEEK_BAR_TOP_MARGIN_DP = 5
@@ -921,8 +939,6 @@ class LyricControlPanel(context: Context) : FrameLayout(context) {
 
         const val TITLE_WHEN_NO_SONG = "未在播放"
 
-        /** 卡片背景色 RGB：深蓝灰色 (28, 32, 46)，不透明度由 OVERLAY_ALPHA 控制 */
-        val CARD_COLOR = Color.argb(OVERLAY_ALPHA, 28f, 32f, 46f)
         val COVER_PLACEHOLDER_COLOR = Color.argb(70, 255, 255, 255)
         const val TEXT_COLOR_PRIMARY = Color.WHITE
         val TEXT_COLOR_SECONDARY = Color.argb(170, 255, 255, 255)

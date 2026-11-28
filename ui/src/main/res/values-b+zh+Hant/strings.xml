@@ -270,6 +270,11 @@
     <string name="item_text_enable_enter_anim">歌詞進場動畫</string>
     <string name="item_text_enable_enter_anim_summary">控制歌詞可見性變換時的動畫</string>
     <string name="section_gesture">手勢控制</string>
+    <string name="section_control_panel">控制面板</string>
+    <string name="item_control_blur_radius">模糊半徑</string>
+    <string name="item_control_overlay_alpha">背景不透明度</string>
+    <string name="dialog_summary_control_blur_radius">控制面板背景的模糊半徑，單位像素（px），範圍 0–1000。</string>
+    <string name="dialog_summary_control_overlay_alpha">控制面板背景疊加色的不透明度，單位百分比，範圍 0–100。</string>
     <string name="item_gesture_enable">啟用歌詞手勢</string>
     <string name="item_gesture_summary">在狀態列歌詞上滑動或點按，以控制播放器。</string>
     <string name="item_gesture_swipe_left">左滑</string>

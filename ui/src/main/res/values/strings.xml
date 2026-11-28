@@ -271,6 +271,11 @@
     <string name="item_text_enable_enter_anim">歌词进场动画</string>
 
     <string name="section_gesture">手势控制</string>
+    <string name="section_control_panel">控制面板</string>
+    <string name="item_control_blur_radius">模糊半径</string>
+    <string name="item_control_overlay_alpha">背景不透明度</string>
+    <string name="dialog_summary_control_blur_radius">控制面板背景的模糊半径，单位像素（px），范围 0–1000。</string>
+    <string name="dialog_summary_control_overlay_alpha">控制面板背景叠加色的不透明度，单位百分比，范围 0–100。</string>
     <string name="item_gesture_enable">启用歌词手势</string>
     <string name="item_gesture_summary">在状态栏歌词上滑动或点按，以控制播放器。</string>
     <string name="item_gesture_swipe_left">左滑</string>

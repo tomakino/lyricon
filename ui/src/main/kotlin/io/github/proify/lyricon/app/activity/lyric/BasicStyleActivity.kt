@@ -26,10 +26,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.proify.lyricon.app.R
+import io.github.proify.lyricon.app.bridge.AppBridge.LyricControlPanelPrefs
 import io.github.proify.lyricon.app.bridge.AppBridge.LyricGesturePrefs
 import io.github.proify.lyricon.app.compose.AppToolBarListContainer
 import io.github.proify.lyricon.app.compose.IconActions
 import io.github.proify.lyricon.app.compose.preference.DoubleInputPreference
+import io.github.proify.lyricon.app.compose.preference.IntInputPreference
 import io.github.proify.lyricon.app.compose.preference.LongInputPreference
 import io.github.proify.lyricon.app.compose.preference.PreferenceValueDisplay
 import io.github.proify.lyricon.app.compose.preference.RectInputPreference
@@ -380,6 +382,50 @@ class BasicLyricStyleActivity : AbstractLyricActivity() {
                         default = LyricGesturePrefs.DEFAULT_LONG_PRESS,
                         title = stringResource(R.string.item_gesture_long_press),
                         iconRes = R.drawable.ic_gesture_long_press
+                    )
+                }
+            }
+
+            item(key = "control_panel") {
+                SmallTitle(
+                    text = stringResource(R.string.section_control_panel),
+                    insideMargin = PaddingValues(
+                        start = 26.dp,
+                        top = 16.dp,
+                        end = 26.dp,
+                        bottom = 10.dp
+                    )
+                )
+                Card(
+                    modifier = Modifier
+                        .padding(start = 16.dp, top = 0.dp, end = 16.dp)
+                        .fillMaxWidth(),
+                ) {
+                    IntInputPreference(
+                        preferences = preferences,
+                        key = LyricControlPanelPrefs.KEY_BLUR_RADIUS,
+                        title = stringResource(R.string.item_control_blur_radius),
+                        defaultValue = LyricControlPanelPrefs.DEFAULT_BLUR_RADIUS_PX,
+                        range = 0..LyricControlPanelPrefs.MAX_BLUR_RADIUS_PX,
+                        dialogSummary = stringResource(R.string.dialog_summary_control_blur_radius),
+                        summary = { value -> value?.let { "${it} px" } },
+                        startAction = {
+                            IconActions(painterResource(R.drawable.ic_gradient))
+                        },
+                        label = "px",
+                    )
+                    IntInputPreference(
+                        preferences = preferences,
+                        key = LyricControlPanelPrefs.KEY_OVERLAY_ALPHA,
+                        title = stringResource(R.string.item_control_overlay_alpha),
+                        defaultValue = LyricControlPanelPrefs.DEFAULT_OVERLAY_ALPHA_PERCENT,
+                        range = 0..100,
+                        dialogSummary = stringResource(R.string.dialog_summary_control_overlay_alpha),
+                        summary = { value -> value?.let { "${it}%" } },
+                        startAction = {
+                            IconActions(painterResource(R.drawable.percent_24px))
+                        },
+                        label = "%",
                     )
                 }
             }

@@ -90,4 +90,26 @@ object AppBridge {
         const val DEFAULT_LONG_PRESS: Int = ACTION_TOGGLE_PLAY
     }
 
+    /**
+     * 控制面板外观配置
+     *
+     * 存储于基础样式偏好 (lyricon_style_base) 中,App 端写入,Xposed 端读取。
+     */
+    object LyricControlPanelPrefs {
+
+        /* ---------- 偏好键 ---------- */
+
+        /** 背景模糊半径（px） */
+        const val KEY_BLUR_RADIUS: String = "lyric_style_base_control_blur_radius"
+
+        /** 背景不透明度（百分比 0~100） */
+        const val KEY_OVERLAY_ALPHA: String = "lyric_style_base_control_overlay_alpha"
+
+        /* ---------- 默认值与范围 ---------- */
+
+        const val DEFAULT_BLUR_RADIUS_PX: Int = 300
+        const val MAX_BLUR_RADIUS_PX: Int = 1000
+        const val DEFAULT_OVERLAY_ALPHA_PERCENT: Int = 70
+    }
+
 }
