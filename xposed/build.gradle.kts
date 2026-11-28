@@ -49,7 +49,6 @@ dependencies {
     implementation(project(":bridge"))
     implementation(project(":common"))
     implementation(project(":lyric:view"))
-    implementation(project(":lyric:model"))
     implementation(project(":lyric:style"))
     implementation(project(":lyric:ai"))
     implementation(project(":lyric:statusbarlyric"))

@@ -8,9 +8,9 @@ package io.github.proify.lyricon.lyric.style
 
 import android.content.SharedPreferences
 import android.os.Parcelable
-import io.github.proify.android.extensions.json
-import io.github.proify.android.extensions.safeDecode
-import io.github.proify.android.extensions.toJson
+import io.github.proify.common.android.extensions.json
+import io.github.proify.common.android.extensions.safeDecode
+import io.github.proify.common.android.extensions.toJson
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 

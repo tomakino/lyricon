@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import io.github.proify.android.extensions.formatToString
-import io.github.proify.android.extensions.fromJsonOrNull
-import io.github.proify.android.extensions.toJson
+import io.github.proify.common.android.extensions.formatToString
+import io.github.proify.common.android.extensions.fromJsonOrNull
+import io.github.proify.common.android.extensions.toJson
 import io.github.proify.lyricon.app.compose.RectFInputDialog
 import io.github.proify.lyricon.app.util.editCommit
 import io.github.proify.lyricon.lyric.style.RectF

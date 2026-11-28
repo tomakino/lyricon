@@ -6,7 +6,7 @@
 
 package io.github.proify.lyricon.app.ai.explain
 
-import io.github.proify.java.Rfc3339
+import io.github.proify.common.kt.Rfc3339
 
 /**
  * 音乐解读提示词工厂（解读功能专属）。

@@ -14,7 +14,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.MotionEvent
 import android.view.View
-import io.github.proify.android.extensions.dp
+import io.github.proify.common.android.extensions.dp
 import io.github.proify.lyricon.xposed.BuildConfig
 import io.github.proify.lyricon.xposed.logger.YLog
 

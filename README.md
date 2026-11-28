@@ -15,7 +15,6 @@
   <a href="https://github.com/tomakino/lyricon/releases"><img src="https://img.shields.io/github/downloads/tomakino/lyricon/total?style=flat&color=orange" alt="Downloads"></a>
   <a href="https://github.com/tomakino/lyricon/commits"><img src="https://img.shields.io/github/last-commit/tomakino/lyricon?style=flat" alt="Last Commit"></a>
   <a href="https://github.com/tomakino/lyricon/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tomakino/lyricon?style=flat" alt="License"></a>
-  <a href="README-EN.md"><img src="https://img.shields.io/badge/Document-English-red.svg" alt="EN"></a>
 </p>
 
 <p align="center">
@@ -61,25 +60,9 @@
 
 ## 🧩 生态与支持
 
-| 类别       | 资源链接                                                          | 说明             |
-|:---------|:--------------------------------------------------------------|:---------------|
-| **插件库**  | [LyricProvider 仓库](https://github.com/tomakino/LyricProvider) | 包含主流音乐平台的适配插件  |
-| **开发文档** | [文档中心](https://tomakino.github.io/lyricon/)                   | App 与 Lyric 文档 |
-
-### 💡 已原生适配的应用
-
-- [**光锥音乐**](https://coneplayer.trantor.ink/)
-- **Flamingo**
-- [**BBPlayer**](https://bbplayer.roitium.com/)
-- **MobiMusic**
-- [**Kanade**](https://github.com/rcmiku/Kanade)
-- **Sollin Player**
-- [**QZ Music**](https://github.com/lqtmcstudio/QZMusic)
-- [**棉花音乐**](https://github.com/pure-music/PureMusic)
-- [**Smart Music Next**](https://qun.qq.com/universal-share/share?ac=1&authKey=k1hftnugk%2Bx5FZnOePE2RTS%2ByBftX2E87Trhz59sfxtVtvC3nw1MXnlxycVUIPZw&busi_data=eyJncm91cENvZGUiOiIzMzA0NzM2OTYiLCJ0b2tlbiI6IlB0NWpkSW0zWTA0UXBCTHFFdjZ0SDBsN014aUVnTitxMllFUnlMV0JpdTJEem1sdDBvRWZEM2p0RXJGVUFpZTgiLCJ1aW4iOiIyOTIwNTMzMzczIn0%3D&data=388N05tm4gkrgDLeoysN-LIYOHsCk5mUfrcBBVE9UW3WyoWG_DxkLZqDttvrptZWN5VOQWvYBwZ7d3MgKUDmTg&svctype=4&tempid=h5_group_info)
-- [**LunaBeat**](https://github.com/2755337087/LunaBeat)
-
-#### 已适配了但没有你的播放器？请[提交 issue](https://github.com/tomakino/lyricon/issues)。
+| 类别       | 资源链接                                                        | 说明           |
+|:-----------|:----------------------------------------------------------------|:---------------|
+| **插件库** | [LyricProvider 仓库](https://github.com/tomakino/LyricProvider) | 歌词提供者仓库 |
 
 ---
 

@@ -11,15 +11,11 @@ plugins {
 }
 
 extra["appPackageName"] = "io.github.proify.lyricon"
-extra["appVersionCode"] = 51
-extra["appVersionName"] = "1.0.40.rc"
+extra["appVersionCode"] = 52
+extra["appVersionName"] = "1.0.50"
 extra["compileSdkVersion"] = 37
 extra["targetSdkVersion"] = 37
 extra["minSdkVersion"] = 29
-
-extra["providerSdkVersion"] = "0.1.80"
-extra["subscriberSdkVersion"] = "0.1.80"
-extra["lyricModelVersion"] = "0.1.80"
 
 // apk自动导出
 /**

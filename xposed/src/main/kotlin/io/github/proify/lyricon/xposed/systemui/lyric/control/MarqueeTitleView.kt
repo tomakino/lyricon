@@ -13,9 +13,7 @@ import android.os.SystemClock
 import android.text.TextPaint
 import android.view.View
 import androidx.core.graphics.withTranslation
-import io.github.proify.android.extensions.dp
-import io.github.proify.lyricon.xposed.systemui.lyric.control.MarqueeTitleView.Companion.GHOST_SPACING_DP
-import io.github.proify.lyricon.xposed.systemui.lyric.control.MarqueeTitleView.Companion.LOOP_DELAY_MS
+import io.github.proify.common.android.extensions.dp
 
 /**
  * 跑马灯标题视图。

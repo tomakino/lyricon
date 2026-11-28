@@ -22,7 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.proify.lyricon.app.R
 import io.github.proify.lyricon.app.compose.AppToolBarListContainer
-import io.github.proify.lyricon.app.compose.custom.miuix.preference.CheckboxPreference
+import io.github.proify.lyricon.app.compose.custom.miuix.kmp.preference.CheckboxPreference
 import io.github.proify.lyricon.app.util.AppPrefs
 import io.github.proify.lyricon.lyric.ai.core.AiConfig
 import io.github.proify.lyricon.lyric.ai.core.AiConfigCollection

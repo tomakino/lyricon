@@ -13,8 +13,8 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.util.Log
 import androidx.core.graphics.scale
-import io.github.proify.android.extensions.md5
-import io.github.proify.android.extensions.saveTo
+import io.github.proify.common.android.extensions.md5
+import io.github.proify.common.android.extensions.saveTo
 import io.github.proify.lyricon.xposed.systemui.Directory
 import io.github.proify.lyricon.xposed.systemui.lyric.control.CoverBackdrop
 import io.github.proify.lyricon.xposed.systemui.util.NotificationCoverHelper.MAX_COVER_SIZE

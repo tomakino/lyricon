@@ -16,11 +16,11 @@ import android.widget.TextView
 import androidx.core.graphics.toColorInt
 import androidx.core.view.doOnAttach
 import androidx.core.view.isVisible
-import io.github.proify.android.extensions.crc32
-import io.github.proify.android.extensions.dp
-import io.github.proify.android.extensions.isLandScape
-import io.github.proify.android.extensions.setColorAlpha
-import io.github.proify.android.extensions.toBitmap
+import io.github.proify.common.android.extensions.crc32
+import io.github.proify.common.android.extensions.dp
+import io.github.proify.common.android.extensions.isLandScape
+import io.github.proify.common.android.extensions.setColorAlpha
+import io.github.proify.common.android.extensions.toBitmap
 import io.github.proify.lyricon.app.bridge.AppBridge.LyricGesturePrefs
 import io.github.proify.lyricon.colorextractor.palette.ColorExtractor
 import io.github.proify.lyricon.colorextractor.palette.ColorPaletteResult

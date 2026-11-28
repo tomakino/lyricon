@@ -9,9 +9,9 @@ package io.github.proify.lyricon.xposed.systemui
 import android.os.Bundle
 import android.view.ViewGroup
 import androidx.core.view.doOnAttach
-import io.github.proify.android.extensions.deflate
-import io.github.proify.android.extensions.json
-import io.github.proify.android.extensions.safeEncode
+import io.github.proify.common.android.extensions.deflate
+import io.github.proify.common.android.extensions.json
+import io.github.proify.common.android.extensions.safeEncode
 import io.github.proify.lyricon.app.bridge.AppBridgeConstants
 import io.github.proify.lyricon.app.bridge.LyriconBridge
 import io.github.proify.lyricon.central.BridgeCentral

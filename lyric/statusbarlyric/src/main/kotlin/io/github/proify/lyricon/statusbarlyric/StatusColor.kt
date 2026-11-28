@@ -7,7 +7,7 @@
 package io.github.proify.lyricon.statusbarlyric
 
 import android.graphics.Color
-import io.github.proify.android.extensions.setColorAlpha
+import io.github.proify.common.android.extensions.setColorAlpha
 
 /**
  * 状态栏配色快照：歌词文本、Logo 与间奏进度弧的取色依据。

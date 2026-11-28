@@ -8,9 +8,9 @@ package io.github.proify.lyricon.app
 
 import android.content.SharedPreferences
 import android.util.Log
-import io.github.proify.android.extensions.deflate
+import io.github.proify.common.android.extensions.deflate
 import io.github.proify.lyricon.app.util.getPrivateSharedPreferences
-import io.github.proify.android.extensions.inflate
+import io.github.proify.common.android.extensions.inflate
 import io.github.proify.lyricon.app.util.AppPrefs
 import io.github.proify.lyricon.app.util.AppPrefs.getLyricStylePrefNames
 import io.github.proify.lyricon.app.util.editCommit

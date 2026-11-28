@@ -49,7 +49,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.proify.lyricon.app.R
 import io.github.proify.lyricon.app.compose.SwipeableItem
-import io.github.proify.lyricon.app.compose.custom.miuix.preference.CheckboxPreference
+import io.github.proify.lyricon.app.compose.custom.miuix.kmp.preference.CheckboxPreference
 import io.github.proify.lyricon.app.util.AppPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

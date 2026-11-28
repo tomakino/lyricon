@@ -13,9 +13,9 @@ import android.graphics.Outline
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.animation.LinearInterpolator
-import io.github.proify.android.extensions.crc32
-import io.github.proify.android.extensions.dp
-import io.github.proify.android.extensions.toBitmap
+import io.github.proify.common.android.extensions.crc32
+import io.github.proify.common.android.extensions.dp
+import io.github.proify.common.android.extensions.toBitmap
 import io.github.proify.lyricon.lyric.style.LogoStyle
 
 /**

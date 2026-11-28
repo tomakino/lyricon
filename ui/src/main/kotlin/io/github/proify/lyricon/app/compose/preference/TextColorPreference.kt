@@ -25,8 +25,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import io.github.proify.android.extensions.fromJson
-import io.github.proify.android.extensions.toJson
+import io.github.proify.common.android.extensions.fromJson
+import io.github.proify.common.android.extensions.toJson
 import io.github.proify.lyricon.app.R
 import io.github.proify.lyricon.app.compose.color.ColorBox
 import io.github.proify.lyricon.app.compose.color.MultiColorEditPaletteDialog

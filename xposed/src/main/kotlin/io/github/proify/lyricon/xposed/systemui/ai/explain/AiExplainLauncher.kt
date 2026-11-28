@@ -86,7 +86,7 @@ object AiExplainLauncher {
                 it
             }
 
-        if (lyrics.isEmpty()) return "无歌词"
+        if (lyrics.isEmpty()) return "（无歌词）"
 
         return prettyJson.encodeToString(lyrics)
     }

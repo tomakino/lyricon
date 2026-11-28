@@ -14,7 +14,7 @@ import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.PictureDrawable
 import com.caverock.androidsvg.SVG
-import io.github.proify.android.extensions.toBitmap
+import io.github.proify.common.android.extensions.toBitmap
 import java.io.File
 import java.io.FileInputStream
 

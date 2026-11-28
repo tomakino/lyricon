@@ -11,7 +11,7 @@ import android.animation.AnimatorListenerAdapter
 import android.view.View
 import android.view.animation.OvershootInterpolator
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import io.github.proify.android.extensions.dp
+import io.github.proify.common.android.extensions.dp
 
 /**
  * 控制窗口进出场动画 + 按压反馈动画。

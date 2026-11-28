@@ -7,7 +7,7 @@
 package io.github.proify.lyricon.xposed.systemui.ai.translate
 
 import android.util.Log
-import io.github.proify.android.extensions.json
+import io.github.proify.common.android.extensions.json
 
 /**
  * LLM 响应清洗与兼容解析：

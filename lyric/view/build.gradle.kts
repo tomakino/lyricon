@@ -53,7 +53,7 @@ configure<LibraryExtension> {
 
 dependencies {
     implementation(project(":yoyo"))
-    implementation(project(":lyric:model"))
+    implementation(libs.lyricon.lyric.model)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.interpolator)

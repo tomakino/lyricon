@@ -35,7 +35,7 @@ import io.github.proify.lyricon.app.bridge.AppBridgeConstants
 import io.github.proify.lyricon.app.bridge.LyriconBridge
 import io.github.proify.lyricon.app.compose.IconActions
 import io.github.proify.lyricon.app.compose.custom.miuix.extra.OverlayDialog
-import io.github.proify.lyricon.app.compose.custom.miuix.preference.CheckboxPreference
+import io.github.proify.lyricon.app.compose.custom.miuix.kmp.preference.CheckboxPreference
 import io.github.proify.lyricon.app.compose.preference.StringInputPreference
 import io.github.proify.lyricon.app.compose.preference.rememberBooleanPreference
 import io.github.proify.lyricon.app.compose.preference.rememberStringPreference

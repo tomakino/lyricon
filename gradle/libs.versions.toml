@@ -55,8 +55,8 @@ lyricon-model = "0.1.85"
 lyricon-central = "0.1.85"
 
 [libraries]
-lyricon-provider = { module = "io.github.proify.lyricon:provider", version.ref = "lyricon-subscriber" }
-lyricon-subscriber = { module = "io.github.proify.lyricon:subscriber", version.ref = "lyricon-provider" }
+lyricon-provider = { module = "io.github.proify.lyricon:provider", version.ref = "lyricon-provider" }
+lyricon-subscriber = { module = "io.github.proify.lyricon:subscriber", version.ref = "lyricon-subscriber" }
 lyricon-lyric-model = { module = "io.github.proify.lyricon.lyric:model", version.ref = "lyricon-model" }
 lyricon-central = { module = "io.github.proify.lyricon:central", version.ref = "lyricon-central" }
 

@@ -7,7 +7,7 @@
 package io.github.proify.lyricon.xposed.systemui.lyric
 
 import android.os.Handler
-import io.github.proify.android.extensions.crc32
+import io.github.proify.common.android.extensions.crc32
 import io.github.proify.lyricon.lyric.model.Song
 import io.github.proify.lyricon.lyric.style.LyricStyle
 import io.github.proify.lyricon.statusbarlyric.StatusBarLyric

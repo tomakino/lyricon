@@ -42,7 +42,7 @@ import androidx.lifecycle.viewModelScope
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
-import io.github.proify.android.extensions.inflate
+import io.github.proify.common.android.extensions.inflate
 import io.github.proify.lyricon.app.BuildConfig
 import io.github.proify.lyricon.app.LyriconApp
 import io.github.proify.lyricon.app.R

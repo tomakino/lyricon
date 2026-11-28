@@ -13,7 +13,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
-import io.github.proify.android.extensions.dp
+import io.github.proify.common.android.extensions.dp
 import kotlin.math.abs
 
 /**

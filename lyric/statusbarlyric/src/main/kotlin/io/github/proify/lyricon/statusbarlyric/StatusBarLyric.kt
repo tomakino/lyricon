@@ -22,7 +22,7 @@ import android.widget.TextView
 import androidx.core.view.contains
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
-import io.github.proify.android.extensions.dp
+import io.github.proify.common.android.extensions.dp
 import io.github.proify.lyricon.lyric.model.Song
 import io.github.proify.lyricon.lyric.model.interfaces.IRichLyricLine
 import io.github.proify.lyricon.lyric.style.BasicStyle

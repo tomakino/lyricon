@@ -7,7 +7,7 @@
 package io.github.proify.lyricon.app.ai.explain
 
 import android.content.Context
-import io.github.proify.android.extensions.json
+import io.github.proify.common.android.extensions.json
 import io.github.proify.lyricon.app.ai.explain.AiExplainCache.TTL_MS
 import kotlinx.serialization.Serializable
 import java.util.Collections

@@ -7,7 +7,7 @@
 package io.github.proify.lyricon.xposed.systemui.ai.translate
 
 import android.util.Log
-import io.github.proify.android.extensions.json
+import io.github.proify.common.android.extensions.json
 import io.github.proify.lyricon.lyric.ai.core.AiChatClient
 import io.github.proify.lyricon.lyric.ai.core.AiConfig
 import io.github.proify.lyricon.lyric.model.Song

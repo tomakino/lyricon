@@ -18,8 +18,8 @@ import android.view.animation.LinearInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import io.github.proify.android.extensions.dp
-import io.github.proify.android.extensions.isVisibleIfChanged
+import io.github.proify.common.android.extensions.dp
+import io.github.proify.common.android.extensions.isVisibleIfChanged
 import io.github.proify.lyricon.lyric.style.LogoStyle
 import io.github.proify.lyricon.lyric.style.LyricStyle
 import io.github.proify.lyricon.statusbarlyric.StatusColor

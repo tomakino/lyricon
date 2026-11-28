@@ -62,7 +62,8 @@ import com.mikepenz.markdown.model.DefaultMarkdownColors
 import com.mikepenz.markdown.model.DefaultMarkdownTypography
 import com.mikepenz.markdown.model.markdownPadding
 import com.mikepenz.markdown.model.rememberStreamingMarkdownState
-import io.github.proify.android.extensions.md5
+import io.github.proify.common.android.extensions.md5
+import io.github.proify.lyricon.app.LyriconApp
 import io.github.proify.lyricon.app.R
 import io.github.proify.lyricon.app.ai.explain.AiExplainCache
 import io.github.proify.lyricon.app.ai.explain.AiExplainCached
@@ -334,7 +335,7 @@ private fun AiExplainSheet(title: String, artist: String, album: String, lyrics:
                     ClipEntry(ClipData.newPlainText("explain", state.contentText))
                 )
             }
-            toast(context.getString(R.string.ai_explain_copied))
+            toast(LyriconApp.instance.getString(R.string.ai_explain_copied))
         },
         onRetry = {
             state.showMenu = false

@@ -34,7 +34,6 @@ include(
 
 include(":lyric:bridge:localcentralapp")
 
-include(":lyric:model")
 include(":lyric:view")
 include(":lyric:style")
 include(":lyric:ai")

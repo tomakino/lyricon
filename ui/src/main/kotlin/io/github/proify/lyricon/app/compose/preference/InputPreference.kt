@@ -37,21 +37,20 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.proify.android.extensions.formatToString
+import io.github.proify.common.android.extensions.formatToString
 import io.github.proify.lyricon.app.R
 import io.github.proify.lyricon.app.compose.NumberTextField
-import io.github.proify.lyricon.app.compose.color
+import io.github.proify.lyricon.app.compose.custom.miuix.kmp.basic.BasicComponentColors
+import io.github.proify.lyricon.app.compose.custom.miuix.kmp.basic.BasicComponentDefaults
+import io.github.proify.lyricon.app.compose.custom.miuix.kmp.preference.ArrowPreference
 import io.github.proify.lyricon.app.util.AppLangUtils
 import io.github.proify.lyricon.app.util.TimeFormatter
 import io.github.proify.lyricon.app.util.editCommit
 import kotlinx.coroutines.delay
-import top.yukonga.miuix.kmp.basic.BasicComponentColors
-import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
 
@@ -492,16 +491,14 @@ private fun <T> TypedInputPreference(
     val currentValue = currentText?.let(parse)
     val rawSummary = summary ?: display(currentValue)
     val finalSummary = rawSummary.ifBlank { stringResource(id = R.string.default_text) }
-    val truncatedSummary = if (finalSummary.lines().size > 3) {
-        finalSummary.lines().take(4).joinToString("\n") + "..."
-    } else finalSummary
 
     var showDialog by remember { mutableStateOf(false) }
 
     ArrowPreference(
         title = title,
         titleColor = titleColor,
-        summary = truncatedSummary,
+        summary = finalSummary,
+        summaryMaxLines = 5,
         summaryColor = summaryColor,
         startAction = startAction,
         endActions = endActions,

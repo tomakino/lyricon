@@ -8,10 +8,10 @@ package io.github.proify.lyricon.app.util
 
 import android.content.Context
 import android.content.SharedPreferences
-import io.github.proify.android.extensions.fromJson
-import io.github.proify.android.extensions.json
-import io.github.proify.android.extensions.safeDecode
-import io.github.proify.android.extensions.toJson
+import io.github.proify.common.android.extensions.fromJson
+import io.github.proify.common.android.extensions.json
+import io.github.proify.common.android.extensions.safeDecode
+import io.github.proify.common.android.extensions.toJson
 import io.github.proify.lyricon.app.LyriconApp
 import io.github.proify.lyricon.app.bridge.AppBridge.LyricStylePrefs
 import io.github.proify.lyricon.app.bridge.AppBridge.LyricStylePrefs.KEY_LYRIC_CONFIGURED_PACKAGES
