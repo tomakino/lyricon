@@ -106,6 +106,26 @@ class RichLyricLineView(
         this.line = line
     }
 
+    /** 切换事务提交槽位：更新内容与标题标记，并请求重新测量。 */
+    internal fun applySlot(line: IRichLyricLine?, isTitle: Boolean) {
+        isTitleLine = isTitle
+        this.line = line
+        resetAnimationState()
+        requestLayout()
+    }
+
+    /** 清除动画库可能残留的变换属性，避免取消后视图保持半透明或偏移。 */
+    internal fun resetViewTransform() {
+        alpha = 1f
+        translationX = 0f
+        translationY = 0f
+        scaleX = 1f
+        scaleY = 1f
+        rotation = 0f
+        rotationX = 0f
+        rotationY = 0f
+    }
+
     init {
         orientation = VERTICAL
         gravity = Gravity.START or Gravity.CENTER_VERTICAL

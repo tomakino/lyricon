@@ -520,7 +520,7 @@ private fun PlaceholderFormatPreference(preferences: SharedPreferences) {
     DropdownPreference(
         preferences = preferences,
         preferenceKey = "lyric_style_text_placeholder_format",
-        defaultValue = TextStyle.PlaceholderFormat.NAME_ARTIST,
+        defaultValue = TextStyle.Defaults.PLACEHOLDER_FORMAT,
         options = listOf(
             stringResource(R.string.option_text_placeholder_format_none),
             stringResource(R.string.option_text_placeholder_format_name_artist),

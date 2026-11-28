@@ -82,7 +82,7 @@ object AppBridge {
 
         /* ---------- 默认值 ---------- */
 
-        const val DEFAULT_ENABLED: Boolean = true
+        const val DEFAULT_ENABLED: Boolean = false
         const val DEFAULT_HAPTIC: Boolean = true
         const val DEFAULT_SWIPE_LEFT: Int = ACTION_NEXT
         const val DEFAULT_SWIPE_RIGHT: Int = ACTION_PREVIOUS

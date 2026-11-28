@@ -32,7 +32,6 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 管理媒体通知封面的提取、持久化与缓存。
@@ -43,9 +42,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * 主要特性：
  * - 按包名隔离处理，支持多个播放器同时运行
- * - 基于 [Bitmap.getGenerationId] 去重，避免重复处理相同封面
+ * - 基于 [Bitmap.getGenerationId] 与采样内容签名双重去重，避免重复处理相同封面
  * - 自动缩放大尺寸封面以节省存储和内存
  * - 线程安全：回调在主线程克隆 Bitmap，IO 操作在协程中异步执行
+ * - 写盘按最新序号串行执行，避免旧封面覆盖新封面
  */
 object NotificationCoverHelper {
 
@@ -62,17 +62,26 @@ object NotificationCoverHelper {
      */
     private const val MAX_COVER_SIZE = 128
 
+    /** 缓存副本所在子目录名。 */
+    private const val CACHE_DIRNAME = "caches"
+
+    /** 封面内容签名采样网格边长。 */
+    private const val SIGNATURE_GRID = 32
+
     /** 封面更新监听器集合，线程安全 */
     private val updateListeners = CopyOnWriteArraySet<OnCoverUpdateListener>()
 
     /** 封面颜色监听器集合，线程安全 */
     private val colorListeners = CopyOnWriteArraySet<OnCoverColorListener>()
 
-    /** 标记是否已完成初始化 */
-    private val initialized = AtomicBoolean(false)
+    /** 已注册的媒体回调；非空表示已初始化。 */
+    private var mediaCallback: SystemUIMediaUtils.MediaControllerCallback? = null
 
-    /** 协程作用域，用于异步执行文件 IO 操作 */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** 协程作用域，销毁后重建。 */
+    private var scope: CoroutineScope = newScope()
+
+    private fun newScope(): CoroutineScope =
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** 按包名管理各自的封面写入器，线程安全 */
     private val sessionWriters = ConcurrentHashMap<String, SessionCoverWriter>()
@@ -105,12 +114,13 @@ object NotificationCoverHelper {
 
     /**
      * 初始化 Helper，开始监听系统媒体控制器变化。
-     * 多次调用安全，只有首次调用会执行初始化。
+     * 多次调用安全；[destroy] 之后可再次初始化。
      */
+    @Synchronized
     fun initialize() {
-        if (!initialized.compareAndSet(false, true)) return
+        if (mediaCallback != null) return
 
-        SystemUIMediaUtils.registerListener(object : SystemUIMediaUtils.MediaControllerCallback {
+        val callback = object : SystemUIMediaUtils.MediaControllerCallback {
             override fun onMediaChanged(controller: MediaController, metadata: MediaMetadata) {
                 val packageName = controller.packageName ?: return
                 getOrCreateWriter(packageName).onMetadataChanged(metadata)
@@ -120,7 +130,9 @@ object NotificationCoverHelper {
                 val packageName = controller.packageName ?: return
                 sessionWriters.remove(packageName)
             }
-        })
+        }
+        mediaCallback = callback
+        SystemUIMediaUtils.registerListener(callback)
     }
 
     /**
@@ -152,15 +164,19 @@ object NotificationCoverHelper {
         if (title.isBlank() && artist.isBlank()) return null
 
         val dir = Directory.getPackageDataDir(packageName) ?: return null
-        return dir.resolve("caches/${buildCoverCacheFilename(title, artist)}")
+        return dir.resolve("$CACHE_DIRNAME/${buildCoverCacheFilename(title, artist)}")
     }
 
     /**
-     * 销毁 Helper，取消所有协程并清空内部状态。
-     * 通常在 Xposed 模块卸载或宿主进程终止时调用。
+     * 销毁 Helper：注销媒体监听、取消所有协程并清空内部状态。
+     * 通常在 Xposed 模块卸载或宿主进程终止时调用；之后可再次 [initialize]。
      */
+    @Synchronized
     fun destroy() {
+        mediaCallback?.let { SystemUIMediaUtils.unregisterListener(it) }
+        mediaCallback = null
         scope.cancel()
+        scope = newScope()
         sessionWriters.clear()
     }
 
@@ -212,14 +228,23 @@ object NotificationCoverHelper {
      * - 在主线程回调中立即克隆 Bitmap，因为 [MediaMetadata] 中的 Bitmap 生命周期
      *   不受控制，可能在回调返回后被系统回收。
      * - 克隆时同步进行缩放，减少后续内存占用和磁盘 I/O。
-     * - 使用 [Mutex] 保证同一包名的保存操作串行化，避免竞态条件。
-     * - 通过 [Bitmap.getGenerationId] 快速跳过已处理的封面。
+     * - 使用 [Mutex] 保证同一包名的保存操作串行化，并按序号丢弃过期写盘。
+     * - 通过 [Bitmap.getGenerationId] 与内容签名跳过已处理的封面。
      */
     private class SessionCoverWriter(private val packageName: String) {
 
         /** 上次处理的封面 generation ID，用于去重 */
         @Volatile
         private var lastCoverId: Int = -1
+
+        /** 最近一次收到封面更新时的序号，用于保证写盘顺序与最新封面一致。 */
+        private var latestSequence = 0L
+
+        /** 上次成功保存的封面内容签名，用于跳过视觉一致但 generationId 不同的封面。 */
+        private var lastCoverSignature: Long = 0L
+
+        /** 是否存在有效的封面内容签名。 */
+        private var hasCoverSignature = false
 
         /** 保护保存操作的互斥锁 */
         private val writeMutex = Mutex()
@@ -248,6 +273,18 @@ object NotificationCoverHelper {
             val scaledCover = cloneAndScaleCover(originalCover) ?: return
             val cloneTime = (System.nanoTime() - cloneStart) / 1_000_000.0
 
+            // 跨进程重建或通知重放会得到像素相同的新 Bitmap（generationId 不同），
+            // 按内容签名跳过，避免重复写盘与回调
+            val signature = coverSignature(scaledCover)
+            if (hasCoverSignature && signature == lastCoverSignature) {
+                lastCoverId = coverId
+                scaledCover.safeRecycle()
+                Log.d(TAG, "[$packageName] onMetadataChanged: cover unchanged, skip")
+                return
+            }
+
+            val sequence = ++latestSequence
+
             // 立即提取颜色并通知监听器（不等文件写入）
             try {
                 val colorStart = System.nanoTime()
@@ -263,7 +300,7 @@ object NotificationCoverHelper {
 
             // 将文件写入操作分发到协程中异步执行
             scope.launch {
-                saveCoverAndNotify(scaledCover, coverId, title, artist)
+                saveCoverAndNotify(scaledCover, coverId, signature, sequence, title, artist)
             }
         }
 
@@ -295,6 +332,30 @@ object NotificationCoverHelper {
         }
 
         /**
+         * 计算封面的采样内容签名。
+         *
+         * 封面已被限制在 [MAX_COVER_SIZE]，按固定网格采样像素并混入尺寸，
+         * 足以区分真实换图，同时避免逐像素遍历在主线程上的额外开销。
+         */
+        private fun coverSignature(bitmap: Bitmap): Long {
+            var hash = 1125899906842597L
+            hash = hash * 31 + bitmap.width
+            hash = hash * 31 + bitmap.height
+            val stepX = (bitmap.width / SIGNATURE_GRID).coerceAtLeast(1)
+            val stepY = (bitmap.height / SIGNATURE_GRID).coerceAtLeast(1)
+            var x = 0
+            while (x < bitmap.width) {
+                var y = 0
+                while (y < bitmap.height) {
+                    hash = hash * 31 + bitmap.getPixel(x, y)
+                    y += stepY
+                }
+                x += stepX
+            }
+            return hash
+        }
+
+        /**
          * 在协程中保存封面并通知监听器。
          *
          * 使用 [writeMutex] 串行化同一包名的写入操作，避免并发覆盖。
@@ -302,13 +363,15 @@ object NotificationCoverHelper {
         private suspend fun saveCoverAndNotify(
             cover: Bitmap,
             coverId: Int,
+            signature: Long,
+            sequence: Long,
             title: String?,
             artist: String?
         ) {
             try {
                 writeMutex.withLock {
-                    // 双重检查：如果在等待锁期间已有更新的封面被处理，丢弃当前任务
-                    if (lastCoverId == coverId) {
+                    // 等待锁期间已有更新的封面，丢弃当前任务
+                    if (sequence != latestSequence) {
                         cover.safeRecycle()
                         return@withLock
                     }
@@ -318,8 +381,11 @@ object NotificationCoverHelper {
                         writeCoverToDisk(cover, title, artist)
                     }
 
-                    if (savedSuccessfully) {
+                    // 写盘期间又收到更新的封面时，不再发布旧结果
+                    if (savedSuccessfully && sequence == latestSequence) {
                         lastCoverId = coverId
+                        lastCoverSignature = signature
+                        hasCoverSignature = true
                         getLatestCoverFile(packageName)?.let { file ->
                             notifyListeners(packageName, file)
                         }
@@ -372,6 +438,7 @@ object NotificationCoverHelper {
                 if (title != null && artist != null) {
                     val cacheFile = getCachedCoverFile(packageName, title, artist)
                     if (cacheFile != null) {
+                        cacheFile.parentFile?.mkdirs()
                         targetFile.copyTo(cacheFile, overwrite = true)
                     }
                 }

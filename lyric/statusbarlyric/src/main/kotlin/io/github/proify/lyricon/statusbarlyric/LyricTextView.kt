@@ -112,6 +112,8 @@ class LyricTextView(context: Context) : LyricPlayerView(context) {
      * 应整体收起，避免残留空白区域。
      */
     fun hasVisibleLyricContent(): Boolean {
+        // 切换事务中 out 的旧内容与 in 的新内容都算可见。
+        if (isTransitioning) return true
         if (isEmpty()) return false
 
         for (index in 0 until childCount) {

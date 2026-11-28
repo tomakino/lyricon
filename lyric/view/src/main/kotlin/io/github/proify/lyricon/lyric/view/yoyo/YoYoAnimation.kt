@@ -21,6 +21,7 @@ object YoYoAnimation {
         inConfig: AnimConfig,
         action: (T) -> Unit,
         onCompleted: (T, Boolean) -> Unit = { _, _ -> },
+        deferIn: Boolean = false,
     ) {
         cancelAnimation(target)
         target.setTag(KEY_ANIM_LOCK, true)
@@ -41,32 +42,49 @@ object YoYoAnimation {
                     // 执行内容更新
                     action(target)
 
-                    val inHandle = YoYo.with(inConfig.technique)
-                        .duration(inConfig.duration)
-                        .interpolate(inConfig.interpolator)
-                        .withListener(object : Animator.AnimatorListener {
-                            override fun onAnimationStart(p0: Animator) {}
-                            override fun onAnimationRepeat(p0: Animator) {}
-                            override fun onAnimationCancel(p0: Animator) {
-                                target.setTag(KEY_ANIM_LOCK, false)
-                                target.setTag(KEY_ANIM_HANDLE, null)
-                                onCompleted(target, true)
+                    if (!deferIn) {
+                        playIn(target, inConfig, onCompleted)
+                    } else {
+                        // 内容提交后等一帧，让测量/布局先完成再启动 in。
+                        target.post {
+                            if (target.getTag(KEY_ANIM_LOCK) == true) {
+                                playIn(target, inConfig, onCompleted)
                             }
-
-                            override fun onAnimationEnd(p0: Animator) {
-                                target.setTag(KEY_ANIM_LOCK, false)
-                                target.setTag(KEY_ANIM_HANDLE, null)
-                                onCompleted(target, false)
-                            }
-                        })
-                        .playOn(target)
-
-                    target.setTag(KEY_ANIM_HANDLE, inHandle)
+                        }
+                    }
                 }
             })
             .playOn(target)
 
         target.setTag(KEY_ANIM_HANDLE, outHandle)
+    }
+
+    private fun <T : View> playIn(
+        target: T,
+        inConfig: AnimConfig,
+        onCompleted: (T, Boolean) -> Unit,
+    ) {
+        val inHandle = YoYo.with(inConfig.technique)
+            .duration(inConfig.duration)
+            .interpolate(inConfig.interpolator)
+            .withListener(object : Animator.AnimatorListener {
+                override fun onAnimationStart(p0: Animator) {}
+                override fun onAnimationRepeat(p0: Animator) {}
+                override fun onAnimationCancel(p0: Animator) {
+                    target.setTag(KEY_ANIM_LOCK, false)
+                    target.setTag(KEY_ANIM_HANDLE, null)
+                    onCompleted(target, true)
+                }
+
+                override fun onAnimationEnd(p0: Animator) {
+                    target.setTag(KEY_ANIM_LOCK, false)
+                    target.setTag(KEY_ANIM_HANDLE, null)
+                    onCompleted(target, false)
+                }
+            })
+            .playOn(target)
+
+        target.setTag(KEY_ANIM_HANDLE, inHandle)
     }
 
     fun cancelAnimation(target: View) {
@@ -86,7 +104,11 @@ fun <T : View> T.animateUpdate(
     onCompleted: (cancelled: Boolean) -> Unit = {},
     block: T.() -> Unit
 ) {
-    YoYoAnimation.switchContent(this, preset.first, preset.second, { it.block() }) { _, cancelled ->
-        onCompleted(cancelled)
-    }
+    YoYoAnimation.switchContent(
+        target = this,
+        outConfig = preset.first,
+        inConfig = preset.second,
+        action = { it.block() },
+        onCompleted = { _, cancelled -> onCompleted(cancelled) },
+    )
 }

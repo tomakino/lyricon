@@ -347,6 +347,9 @@ class StatusBarLyric(
                 !timeoutController.isTimedOut &&
                 !isHiddenByDisabled
 
+        // 行切换事务期间保持现有显隐，避免 out 与 in 之间被容器瞬时隐藏。
+        if (textView.isTransitioning && !shouldShow) return
+
         // 进入动画的判据依赖"上一次是否被禁用隐藏"，必须在提前返回之前同步，
         // 否则隐藏状态变化后仍会读到陈旧值（原实现在此会漏更新）
         val wasHiddenByDisabled = lastHiddenByDisabled
@@ -394,8 +397,11 @@ class StatusBarLyric(
         onPlayingChanged?.invoke(playing)
 
         if (!playing) {
-            textView.reset()
+            // 暂停只冻结进度与动画，保留当前行；显式清空走 setSong(null) 的 reset。
+            textView.pauseAnimations()
         } else {
+            // 恢复播放：先解除暂停冻结，再按上次内容类型重放。
+            textView.setAnimationsPaused(isSleepMode)
             when (val content = contentState) {
                 is LyricContent.None -> Unit
                 is LyricContent.SongContent -> setSong(content.song)
