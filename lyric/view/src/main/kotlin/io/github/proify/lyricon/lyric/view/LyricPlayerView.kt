@@ -17,6 +17,7 @@ import androidx.annotation.CallSuper
 import androidx.core.view.contains
 import androidx.core.view.forEach
 import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import io.github.proify.lyricon.lyric.model.RichLyricLine
 import io.github.proify.lyricon.lyric.model.Song
 import io.github.proify.lyricon.lyric.model.extensions.TimingNavigator
@@ -360,7 +361,7 @@ open class LyricPlayerView(
             }
             val liveTitle = titleView
             if (inTitleZone && liveTitle != null && liveTitle.timedLine == null &&
-                liveTitle.visibility == View.VISIBLE && liveTitle.line?.text == titleLine?.text
+                liveTitle.isVisible && liveTitle.line?.text == titleLine?.text
             ) {
                 checkInterlude(position, emptyList())
                 return
