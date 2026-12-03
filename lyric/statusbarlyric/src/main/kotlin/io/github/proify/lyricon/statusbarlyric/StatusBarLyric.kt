@@ -404,7 +404,10 @@ class StatusBarLyric(
             textView.setAnimationsPaused(isSleepMode)
             when (val content = contentState) {
                 is LyricContent.None -> Unit
-                is LyricContent.SongContent -> setSong(content.song)
+                is LyricContent.SongContent -> {
+                    val song = content.song
+                    if (song != null) textView.replaySong(song) else setSong(null)
+                }
                 is LyricContent.PlainText -> setText(content.text)
             }
         }

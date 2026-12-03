@@ -104,6 +104,9 @@ open class LyricPlayerView(
     /** 最近一次完成视图同步的位置。 */
     private var lastSyncedPosition: Long? = null
 
+    /** 下一次设置歌曲时使用的进场位置；仅重放同一首歌时由调用方指定。 */
+    private var nextSongPosition: Long? = null
+
     val lyricCountChangeListeners = CopyOnWriteArraySet<LyricCountChangeListener>()
 
     private val mainPlayListener = object : LyricPlayListener {
@@ -162,13 +165,12 @@ open class LyricPlayerView(
             // 切歌落在切换中途：结束旧事务，以当前可见视图为新事务起点。
             if (transition != null) cancelTransition()
 
-            val position = lastPosition
-            if (position != null) {
-                updatePosition(position)
-            } else {
-                lastPosition = 0L
-                navigate(0L, false)
-            }
+            // 默认从开头进场，由 syncViews 播放「当前行 → 标题行」的切换；
+            // 重放同一首歌时由 replaySong 指定复用位置。
+            val position = nextSongPosition ?: 0L
+            nextSongPosition = null
+            lastPosition = position
+            updatePosition(position)
         }
 
     var text: String? = null
@@ -229,6 +231,12 @@ open class LyricPlayerView(
         setAnimationsPaused(true)
     }
 
+    /** 重放同一首歌（暂停恢复等场景），沿用当前播放位置而不是回到开头。 */
+    fun replaySong(song: Song) {
+        nextSongPosition = lastPosition ?: 0L
+        this.song = song
+    }
+
     fun setStyle(style: LyricViewStyle) {
         this.style = style
         interludeTracker = InterludeTracker(MIN_GAP_DURATION)
@@ -277,6 +285,7 @@ open class LyricPlayerView(
         switchGeneration++
         lastPosition = null
         lastSyncedPosition = null
+        nextSongPosition = null
         titleLine = null
         titleView = null
         removeAllViews()
