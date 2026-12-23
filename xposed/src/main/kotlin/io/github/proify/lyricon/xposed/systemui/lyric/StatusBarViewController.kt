@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.graphics.toColorInt
 import androidx.core.view.doOnAttach
@@ -63,6 +64,7 @@ class StatusBarViewController(
     private var tapAction: Int = LyricGesturePrefs.DEFAULT_TAP
     private var longPressAction: Int = LyricGesturePrefs.DEFAULT_LONG_PRESS
 
+    private var notificationAnchor: View? = null
     private var lastAnchor = ""
     private var lastInsertionOrder = -1
     private var internalRemoveLyricViewFlag = false
@@ -85,6 +87,7 @@ class StatusBarViewController(
 
     private val onGlobalLayoutListener = ViewTreeObserver.OnGlobalLayoutListener {
         applyVisibilityRulesNow()
+        alignAfterNotificationIcons()
 //        // 无副作用复核:布局事件也是状态栏颜色可能的变更时机(补救观察点)
 //        StatusBarColorMonitor.refresh()
     }
@@ -111,6 +114,7 @@ class StatusBarViewController(
     }
 
     fun onDestroy() {
+        notificationAnchor = null
         statusBarView.removeOnAttachStateChangeListener(statusBarAttachListener)
         statusBarView.viewTreeObserver.removeOnGlobalLayoutListener(onGlobalLayoutListener)
         lyricView.removeOnAttachStateChangeListener(lyricAttachListener)
@@ -255,6 +259,10 @@ class StatusBarViewController(
         val targetIndex =
             if (baseStyle.insertionOrder == BasicStyle.INSERTION_ORDER_AFTER) anchorIndex + 1
             else anchorIndex
+        notificationAnchor = anchorView.takeIf {
+            anchor == "notificationIcons" && anchorParent is FrameLayout &&
+                baseStyle.insertionOrder == BasicStyle.INSERTION_ORDER_AFTER
+        }
         anchorParent.addView(lyricView, targetIndex, lp)
 
         lyricView.updateVisibility()
@@ -263,6 +271,24 @@ class StatusBarViewController(
         internalRemoveLyricViewFlag = false
 
         YLog.info(TAG, "Lyric injected: anchor $anchor, index $targetIndex")
+    }
+
+    // FrameLayout 的子视图按层叠放，插入顺序不会为通知图标留出空间。
+    private fun alignAfterNotificationIcons() {
+        val icons = notificationAnchor ?: return
+        val frame = icons.parent as? FrameLayout ?: return
+        if (lyricView.parent !== frame || lyricView.visibility == View.GONE ||
+            frame.layoutDirection != View.LAYOUT_DIRECTION_LTR
+        ) return
+        val lp = lyricView.layoutParams as? FrameLayout.LayoutParams ?: return
+        val start = if (icons.visibility == View.VISIBLE && icons.width > 0) {
+            maxOf(frame.paddingLeft, Math.round(icons.right + icons.translationX))
+        } else {
+            frame.paddingLeft
+        }
+        // 从绝对边界计算差值，保留样式边距，不累加偏移或改动手势动画。
+        val delta = start + lp.leftMargin - lyricView.left
+        if (delta != 0) lyricView.offsetLeftAndRight(delta)
     }
 
     fun checkLyricViewExists() {
