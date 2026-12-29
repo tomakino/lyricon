@@ -513,13 +513,22 @@ class StatusBarLyric(
         val margins = basic.margins
         val paddings = basic.paddings
 
-        requireLayoutParams().apply {
-            width = resolveContainerWidth(basic)
+        // 父容器不一定是 LinearLayout（如 ColorOS clock 锚点的 FrameLayout），
+        // addView 会把参数转换成父容器类型，必须改视图真实的 layoutParams，
+        // 否则宽度和外边距会写进被丢弃的临时对象而静默失效（#119）。
+        val lp = layoutParams
+            ?: ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        lp.width = resolveContainerWidth(basic)
+        (lp as? ViewGroup.MarginLayoutParams)?.apply {
             leftMargin = margins.left.dp
             topMargin = margins.top.dp
             rightMargin = margins.right.dp
             bottomMargin = margins.bottom.dp
         }
+        layoutParams = lp
         applyTextWeight()
 
         updatePadding(
@@ -533,7 +542,7 @@ class StatusBarLyric(
     /** 仅更新容器宽度，用于横竖屏与胶囊模式切换。 */
     private fun applyContainerWidth(style: LyricStyle) {
         val width = resolveContainerWidth(style.basicStyle)
-        requireLayoutParams().width = width
+        layoutParams?.width = width
         requestLayout()
         Log.d(TAG, "applyContainerWidth: $width")
     }
@@ -549,14 +558,6 @@ class StatusBarLyric(
         lp.width = 0
         lp.weight = 1f
         textView.layoutParams = lp
-    }
-
-    /** 取得或补齐本视图的 [LayoutParams]。 */
-    private fun requireLayoutParams(): LayoutParams {
-        val lp = layoutParams as? LayoutParams
-            ?: LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT)
-        if (layoutParams == null) layoutParams = lp
-        return lp
     }
 
     /** 当前是否处于横屏。 */
